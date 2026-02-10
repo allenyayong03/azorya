@@ -1,0 +1,141 @@
+import React, { useState, useEffect } from "react";
+
+export default function App() {
+  const [adminMode, setAdminMode] = useState(false);
+  const [password, setPassword] = useState("");
+  const [activePage, setActivePage] = useState("home");
+
+  const [content, setContent] = useState({
+    brand: "Azorya Travels",
+    tagline: "Explore the World with Confidence",
+    heroText: "Affordable tours, flights, and unforgettable adventures.",
+    about:
+      "Azorya Travels is a professional travel agency offering local and international tours, flight bookings, hotel reservations, and customized travel packages.",
+    contactEmail: "azoryatravels@gmail.com",
+    contactPhone: "+63 9XX XXX XXXX",
+    packages: [
+      { id: 1, title: "Boracay Getaway", price: "PHP 5,999", desc: "3D2N beach tour package." },
+      { id: 2, title: "Baguio City Tour", price: "PHP 3,499", desc: "2D1N mountain escape." },
+      { id: 3, title: "Japan Tour", price: "PHP 45,000", desc: "5D4N international tour." }
+    ]
+  });
+
+  useEffect(() => {
+    const saved = localStorage.getItem("azorya_pro_content");
+    if (saved) {
+      setContent(JSON.parse(saved));
+    }
+  }, []);
+
+  const saveContent = () => {
+    localStorage.setItem("azorya_pro_content", JSON.stringify(content));
+    alert("Website content saved!");
+  };
+
+  const loginAdmin = () => {
+    if (password === "azorya2026") {
+      setAdminMode(true);
+      setPassword("");
+    } else {
+      alert("Incorrect password");
+    }
+  };
+
+  const NavButton = ({ page, label }) => (
+    <button
+      onClick={() => setActivePage(page)}
+      style={{
+        marginRight: 10,
+        padding: "8px 14px",
+        background: activePage === page ? "#b91c1c" : "#fff",
+        color: activePage === page ? "#fff" : "#b91c1c",
+        border: "1px solid #b91c1c",
+        borderRadius: 5,
+        cursor: "pointer"
+      }}
+    >
+      {label}
+    </button>
+  );
+
+  return (
+    <div style={{ fontFamily: "Arial, sans-serif", minHeight: "100vh", background: "#f3f4f6" }}>
+      {/* HEADER */}
+      <header style={{ background: "#b91c1c", color: "#fff", padding: 20 }}>
+        <h1>{content.brand}</h1>
+        <p>{content.tagline}</p>
+
+        <div style={{ marginTop: 10 }}>
+          <NavButton page="home" label="Home" />
+          <NavButton page="packages" label="Packages" />
+          <NavButton page="about" label="About" />
+          <NavButton page="contact" label="Contact" />
+        </div>
+      </header>
+
+      {/* MAIN */}
+      <main style={{ padding: 30, background: "#fff", margin: 20, borderRadius: 8 }}>
+        {activePage === "home" && <h2>{content.heroText}</h2>}
+
+        {activePage === "packages" &&
+          content.packages.map((pkg) => (
+            <div key={pkg.id} style={{ marginBottom: 15 }}>
+              <h3>{pkg.title}</h3>
+              <strong style={{ color: "#b91c1c" }}>{pkg.price}</strong>
+              <p>{pkg.desc}</p>
+            </div>
+          ))}
+
+        {activePage === "about" && <p>{content.about}</p>}
+
+        {activePage === "contact" && (
+          <>
+            <p>Email: {content.contactEmail}</p>
+            <p>Phone: {content.contactPhone}</p>
+          </>
+        )}
+
+        {adminMode && (
+          <div style={{ marginTop: 20 }}>
+            <button
+              onClick={saveContent}
+              style={{
+                padding: "10px 20px",
+                background: "green",
+                color: "#fff",
+                border: "none",
+                borderRadius: 5
+              }}
+            >
+              Save Changes
+            </button>
+          </div>
+        )}
+      </main>
+
+      {/* ADMIN LOGIN */}
+      {!adminMode && (
+        <div
+          style={{
+            position: "fixed",
+            bottom: 20,
+            right: 20,
+            background: "#fff",
+            padding: 10,
+            borderRadius: 8,
+            boxShadow: "0 2px 10px rgba(0,0,0,0.2)"
+          }}
+        >
+          <input
+            type="password"
+            placeholder="Admin password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            style={{ marginRight: 5 }}
+          />
+          <button onClick={loginAdmin}>Login</button>
+        </div>
+      )}
+    </div>
+  );
+}
